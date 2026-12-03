@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baddie Time — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:radial-gradient(800px 350px at 5% -5%,rgba(204,255,0,.28),transparent 60%),linear-gradient(180deg,#3A3A3A,#2F2F2F 55%,#262626);color:#fff;max-width:520px;margin:0 auto;padding-bottom:40px;min-height:100vh}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',sans-serif}
+h1{font-size:26px;color:#fff}h2{font-size:19px;color:#fff;margin:20px 0 12px}h3{font-size:16px;color:#111}
+.mu{color:#B8B8B8;font-size:13px;line-height:1.5}
+button{cursor:pointer;border:0;background:none;color:inherit;font-family:inherit}
+input,select{width:100%;background:#2E2E2E;color:#fff;border:1.5px solid #444;border-radius:14px;padding:14px;font-size:15px;outline:0}input:focus{border-color:#CCFF00}
+.top{position:sticky;top:0;z-index:20;background:rgba(28,28,28,.92);border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.brand{font-size:22px;font-weight:800;color:#fff}.brand b{background:#CCFF00;color:#111;padding:0 6px;border-radius:6px}
+.pill{font-size:11px;font-weight:800;padding:6px 11px;border-radius:20px;background:#CCFF00;color:#111}
+main{padding:0 16px}
+.card{background:linear-gradient(180deg,#FFFFFF 0%,#F6F6F2 100%);border-radius:22px;padding:14px;margin-bottom:12px;color:#111;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.card .mu{color:#6B6B6B}.card b{color:#111}.card p{color:#111}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.g{display:flex;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.chip{white-space:nowrap;background:#2E2E2E;border:1.5px solid #444;color:#DDD;padding:9px 14px;border-radius:20px}.chip.on{background:#CCFF00;color:#111;font-weight:800;border-color:#CCFF00}
+.tag{font-size:11px;padding:4px 10px;border-radius:20px;background:#F0FFCC;color:#111;font-weight:700;border:1px solid #CCFF00}.tag.p{background:#FFF6D8;color:#B88600;border-color:#FFE28A}.tag.w{background:#FFE8E8;color:#FF3D2E;border-color:#FFC2C2}
+.btn{width:100%;background:#CCFF00;color:#111;padding:14px;border-radius:14px;font-weight:800;font-size:15px;margin-top:6px}.btn.s{width:auto;padding:9px 14px;font-size:13px;margin:0}.btn.o{background:transparent;color:#111;border:1.5px solid #111}.btn.d{background:transparent;color:#FF3D2E;border:1.5px solid #FFC2C2}.btn.green{background:#111;color:#CCFF00}.btn.dark{background:#111;color:#fff}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.kpi div{background:#fff;border-radius:18px;padding:14px;color:#111}.kpi b{font-size:22px;display:block}.kpi.hero div:first-child{background:#CCFF00;grid-column:span 2}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#CCFF00;color:#111;padding:12px 18px;border-radius:24px;z-index:60;font-size:14px;font-weight:700;max-width:90%;text-align:center}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.confirm-box{background:#fff;color:#111;border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center}.confirm-icon{width:56px;height:56px;border-radius:50%;background:#FFE8E8;color:#FF3D2E;display:grid;place-items:center;font-size:26px;margin:0 auto 12px}.confirm-box h3{font-size:20px;margin-bottom:8px}.confirm-box p{font-size:14px;color:#6B6B6B;line-height:1.5}.confirm-btns{display:flex;gap:10px;margin-top:22px}.confirm-btns button{flex:1;padding:14px;border-radius:14px;font-weight:800}.confirm-cancel{background:#F2F2F0;color:#111}.confirm-yes{background:#FF3D2E;color:#fff}
+.empty{text-align:center;color:#B8B8B8;padding:30px 10px}.empty b{font-size:32px;display:block;color:#fff}
+.av{width:40px;height:40px;border-radius:50%;background:#CCFF00;color:#111;display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="mod"></div>
+<script>
+const $=s=>document.querySelector(s), K='courtmitra_final_v12';
+const ADMIN_USER='admin', ADMIN_PASS='Baddie123';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'Rs '+Number(n||0).toLocaleString('en-IN');
+const dl=d=>{ if(!d) return 'Today'; let dt=new Date(d+'T00:00'); if(isNaN(dt)) return 'Today'; return dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}); };
+function load(){ try{ let x=JSON.parse(localStorage.getItem(K)); if(x && x.users) return x; }catch(e){} return {me:null,users:[],clubs:[],bookings:[],tourns:[],groups:[],chats:{},winners:[],_likes:{}}; }
+let S=load(); function save(){ try{ localStorage.setItem(K,JSON.stringify(S)); }catch(e){} }
+let LOGGED = sessionStorage.getItem('baddie_admin')==='1';
+let TAB='overview';
+function toast(t){ let e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.append(e); setTimeout(()=>e.remove(),2600); }
+function shut(){ $('#mod').innerHTML=''; }
+function askConfirm(title,desc,yesLabel,cb,icon){ window._cb=cb; $('#mod').innerHTML='<div class="confirm-overlay" onclick="if(event.target==this)shut()"><div class="confirm-box"><div class="confirm-icon">'+(icon||'⚠️')+'</div><h3>'+title+'</h3><p>'+desc+'</p><div class="confirm-btns"><button class="confirm-cancel" onclick="shut()">Cancel</button><button class="confirm-yes" onclick="let f=window._cb;shut();if(f)f()">'+yesLabel+'</button></div></div></div>'; }
+function render(){
+  if(!LOGGED){
+    $('#app').innerHTML='<main style="padding:26px 16px"><div class="brand" style="font-size:26px">Baddie <b>Time</b> Admin</div><h1 style="margin:14px 0 6px">Admin Login</h1><p class="mu">Only for you. Do not share this page.</p><input id="au" placeholder="Admin username" style="margin-top:16px"><input id="ap" type="password" placeholder="Admin password" style="margin-top:10px"><button class="btn" onclick="doLogin()">Login as Admin</button><p class="mu" style="text-align:center;margin-top:12px">Default: admin / Baddie123<br><a href="index.html" style="color:#CCFF00">← Back to App</a></p></main>'; return;
+  }
+  S=load();
+  let users=S.users||[], clubs=S.clubs||[], books=S.bookings||[], tourns=S.tourns||[], winners=S.winners||[], groups=S.groups||[];
+  let pending=users.filter(u=>u.role=='owner'&&u.status=='pending');
+  let earn=books.reduce((a,b)=>a+(b.amt||0),0);
+  let tabs=['overview','owners','users','clubs','bookings','tourns','winners','groups'];
+  let labels={overview:'Overview',owners:'Pending Owners',users:'Users',clubs:'Clubs',bookings:'Bookings',tourns:'Tournaments',winners:'Winners',groups:'Groups'};
+  let chips=tabs.map(t=>'<button class="chip '+(TAB==t?'on':'')+'" onclick="TAB=\''+t+'\';render()">'+labels[t]+(t=='owners'&&pending.length?' ('+pending.length+')':'')+'</button>').join('');
+  let body='';
+  if(TAB=='overview'){
+    body='<div class="kpi hero"><div><span style="opacity:.8">Total Earnings (Bookings)</span><b>'+fmt(earn)+'</b><span style="opacity:.8">From '+books.length+' bookings</span></div><div><b>'+users.length+'</b>Users</div><div><b>'+clubs.length+'</b>Clubs</div><div><b>'+tourns.length+'</b>Tournaments</div><div><b>'+winners.length+'</b>Winners</div><div><b>'+groups.length+'</b>Groups</div><div><b>'+pending.length+'</b>Pending Owners</div></div>';
+    body+='<h2>Pending Owners — Action Needed</h2>'+(pending.map(u=>ownerCard(u)).join('')||'<div class="empty"><b>✅</b>No pending owners.</div>');
+    body+='<h2>Latest Bookings</h2>'+(books.slice(-5).reverse().map(b=>{ let u=users.find(x=>x.id==b.user), c=clubs.find(x=>x.id==b.club); return '<div class="card"><div class="row"><b>'+esc(u?u.name:'Player')+'</b><b>'+fmt(b.amt)+'</b></div><p class="mu">'+esc(c?c.name:'Club')+' • '+dl(b.date)+' • '+(b.hrs||[]).join(', ')+'</p></div>'; }).join('')||'<div class="empty">No bookings yet.</div>');
+  }
+  if(TAB=='owners'){ body='<h2>Pending Owner Approvals</h2>'+(pending.map(u=>ownerCard(u)).join('')||'<div class="empty"><b>✅</b>No pending owners.</div>')+'<h2>Approved Owners</h2>'+(users.filter(u=>u.role=='owner'&&u.status!='pending').map(u=>ownerCard(u)).join('')||'<div class="empty">No owners yet.</div>'); }
+  if(TAB=='users'){ body='<h2>All Users ('+users.length+')</h2>'+(users.map(u=>'<div class="card"><div class="row"><div class="g"><div class="av">'+(u.photo?'<img src="'+u.photo+'">':esc((u.name||'?')[0]))+'</div><div><b>'+esc(u.name)+'</b><div class="mu">+91 '+u.phone+' • '+(u.role=='owner'?'Club Owner':'Player')+' • '+(u.area||'')+'</div></div></div><span class="tag '+(u.status=='pending'?'p':'')+'">'+(u.status||'approved')+'</span></div><div class="g" style="margin-top:10px">'+(u.role=='owner'&&u.status=='pending'?'<button class="btn s green" onclick="approveUser(\''+u.id+'\')">Approve</button><button class="btn s d" onclick="rejectUser(\''+u.id+'\')">Reject</button>':'')+'<button class="btn s d" onclick="askConfirm(\'Delete User?\',\'This user and their data will be deleted.\',\'Delete\',()=>{delUser(\\\''+u.id+'\\\')},\'👤\')">Delete</button></div></div>').join('')||'<div class="empty">No users yet.</div>'); }
+  if(TAB=='clubs'){ body='<h2>All Clubs ('+clubs.length+')</h2>'+(clubs.map(c=>{ let o=users.find(x=>x.id==c.owner); return '<div class="card"><div class="row"><b>'+esc(c.name)+'</b><span class="tag">'+(c.status||'approved')+'</span></div><p class="mu">'+c.area+' • '+c.courts+' courts • '+fmt(c.price)+'/hr • Owner: '+esc(o?o.name:'-')+'</p><div class="g" style="margin-top:10px"><button class="btn s d" onclick="askConfirm(\'Delete Club?\',\'This club will be deleted for everyone.\',\'Delete\',()=>{delClub('+c.id+')},\'🏸\')">Delete Club</button></div></div>'; }).join('')||'<div class="empty">No clubs yet.</div>'); }
+  if(TAB=='bookings'){ body='<h2>All Bookings ('+books.length+')</h2>'+(books.slice().reverse().map(b=>{ let u=users.find(x=>x.id==b.user), c=clubs.find(x=>x.id==b.club); return '<div class="card"><div class="row"><b>'+esc(u?u.name:'Player')+'</b><b>'+fmt(b.amt)+'</b></div><p class="mu">'+esc(c?c.name:'Club')+' • '+dl(b.date)+' • '+(b.hrs||[]).join(', ')+' • '+b.status+'</p><button class="btn s d" style="margin-top:10px" onclick="askConfirm(\'Cancel Booking?\',\'This booking will be cancelled.\',\'Cancel Booking\',()=>{delBooking('+b.id+')},\'📅\')">Cancel Booking</button></div>'; }).join('')||'<div class="empty">No bookings yet.</div>'); }
+  if(TAB=='tourns'){ body='<h2>All Tournaments ('+tourns.length+')</h2>'+(tourns.map(t=>'<div class="card"><div class="row"><b>'+esc(t.name)+'</b><span class="tag">'+t.fmt+'</span></div><p class="mu">'+dl(t.date)+' • '+(t.regs||[]).length+'/'+t.max+' joined • Prize: '+esc(t.prize)+'</p><button class="btn s d" style="margin-top:10px" onclick="askConfirm(\'Delete Tournament?\',\'This tournament will be deleted.\',\'Delete\',()=>{delTourn('+t.id+')},\'🏆\')">Delete</button></div>').join('')||'<div class="empty">No tournaments yet.</div>'); }
+  if(TAB=='winners'){ body='<h2>All Winners ('+winners.length+')</h2>'+(winners.map(w=>'<div class="card"><div class="row"><b>'+esc(w.player)+'</b><span class="tag">'+w.rank+'</span></div><p class="mu">'+esc(w.tournament)+' • '+dl(w.date)+'</p><button class="btn s d" style="margin-top:10px" onclick="askConfirm(\'Delete Winner?\',\'This winner will be removed.\',\'Delete\',()=>{delWinner('+w.id+')},\'🏆\')">Delete</button></div>').join('')||'<div class="empty">No winners yet.</div>'); }
+  if(TAB=='groups'){ body='<h2>All Groups ('+groups.length+')</h2>'+(groups.map(g=>{ let o=users.find(x=>x.id==g.owner); return '<div class="card"><div class="row"><b>'+esc(g.name)+'</b><span class="tag">'+g.m.length+' members</span></div><p class="mu">'+g.area+' • Creator: '+esc(o?o.name:'-')+' • '+(g.desc||'')+'</p><button class="btn s d" style="margin-top:10px" onclick="askConfirm(\'Delete Group?\',\'This group and its chat will be deleted.\',\'Delete Group\',()=>{delGroup('+g.id+')},\'🏸\')">Delete Group</button></div>'; }).join('')||'<div class="empty">No groups yet.</div>'); }
+  $('#app').innerHTML='<div class="top"><div class="brand">Baddie <b>Time</b> <span style="font-size:12px;color:#CCFF00">ADMIN</span></div><div class="g"><span class="pill">'+pending.length+' PENDING</span><button class="btn s dark" onclick="logout()">Logout</button></div></div><main><div class="chips" style="margin-top:14px">'+chips+'</div>'+body+'<button class="btn o" style="color:#fff;border-color:#666;margin-top:16px" onclick="location.href=\'index.html\'">← Back to App</button><p class="mu" style="text-align:center;margin:12px 0">Admin sees data from this device only. Next step: shared cloud storage.</p></main>';
+}
+function ownerCard(u){ return '<div class="card"><div class="row"><div class="g"><div class="av">'+(u.photo?'<img src="'+u.photo+'">':esc((u.name||'?')[0]))+'</div><div><b>'+esc(u.name)+'</b><div class="mu">+91 '+u.phone+' • Club: '+esc(u.club||'-')+' • '+(u.area||'')+'</div></div></div><span class="tag '+(u.status=='pending'?'p':'')+'">'+(u.status||'approved')+'</span></div>'+(u.status=='pending'?'<div class="g" style="margin-top:10px"><button class="btn s green" onclick="approveUser(\''+u.id+'\')">✅ Approve</button><button class="btn s d" onclick="rejectUser(\''+u.id+'\')">Reject</button></div>':'')+'<button class="btn s d" style="margin-top:8px" onclick="askConfirm(\'Delete User?\',\'This user will be deleted.\',\'Delete\',()=>{delUser(\\\''+u.id+'\\\')},\'👤\')">Delete User</button></div>'; }
+function doLogin(){ let u=document.getElementById('au').value.trim(), p=document.getElementById('ap').value.trim(); if(u===ADMIN_USER && p===ADMIN_PASS){ LOGGED=true; sessionStorage.setItem('baddie_admin','1'); toast('Welcome Admin'); render(); } else toast('Wrong Admin username / password'); }
+function logout(){ LOGGED=false; sessionStorage.removeItem('baddie_admin'); render(); }
+function approveUser(id){ let u=S.users.find(x=>x.id==id); if(u){ u.status='approved'; save(); toast('Owner Approved ✅'); render(); } }
+function rejectUser(id){ let u=S.users.find(x=>x.id==id); if(u){ u.status='rejected'; save(); toast('Owner Rejected'); render(); } }
+function delUser(id){ S.users=S.users.filter(x=>x.id!=id); save(); toast('User deleted'); render(); }
+function delClub(id){ S.clubs=S.clubs.filter(x=>x.id!=id); save(); toast('Club deleted'); render(); }
+function delBooking(id){ S.bookings=S.bookings.filter(x=>x.id!=id); save(); toast('Booking cancelled'); render(); }
+function delTourn(id){ S.tourns=S.tourns.filter(x=>x.id!=id); save(); toast('Tournament deleted'); render(); }
+function delWinner(id){ S.winners=S.winners.filter(x=>x.id!=id); save(); toast('Winner deleted'); render(); }
+function delGroup(id){ S.groups=S.groups.filter(x=>x.id!=id); if(S.chats) delete S.chats[id]; save(); toast('Group deleted'); render(); }
+render();
+</script>
+</body>
+</html>
